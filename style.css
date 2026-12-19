@@ -866,3 +866,99 @@ textarea { resize: vertical; min-height: 100px; }
 
   #about, #services, #gallery, #booking { padding: 80px 0; }
 }
+
+/* ─── SERVICE EXTRAS ─────────────────────────────────────── */
+.extras-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-top: 24px;
+}
+.extra-card {
+  border: 1px solid rgba(201, 168, 76, 0.25);
+  border-radius: var(--radius);
+  padding: 24px 28px;
+}
+.extra-card h4 {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+.extra-card p { font-size: 0.88rem; color: var(--text-light); line-height: 1.7; }
+.extra-card p span { color: var(--gold); font-weight: 500; }
+
+/* ─── POLICIES ───────────────────────────────────────────── */
+.policy-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  max-width: 960px;
+  margin: 0 auto 40px;
+}
+.policy-card {
+  background: var(--card-dark);
+  border-top: 2px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 24px 24px 28px;
+}
+.policy-card h4 {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--white);
+  margin-bottom: 10px;
+}
+.policy-card p, .policy-card li { font-size: 0.86rem; color: var(--text-light); line-height: 1.7; }
+.policy-card strong { color: var(--gold); font-weight: 500; }
+.policy-card ul { list-style: none; }
+.policy-card li::before { content: "✓ "; color: var(--gold); }
+
+/* ─── FORM ADDITIONS ─────────────────────────────────────── */
+.hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+[hidden] { display: none !important; }
+
+.check-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.88rem;
+  font-weight: 400;
+  cursor: pointer;
+}
+.check-label input[type="checkbox"] {
+  appearance: auto;
+  -webkit-appearance: checkbox;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  padding: 0;
+  flex-shrink: 0;
+  accent-color: var(--gold);
+}
+input[type="checkbox"].error { outline: 2px solid #e05252; outline-offset: 2px; }
+input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(0.5); cursor: pointer; }
+
+.estimate-box {
+  background: rgba(201, 168, 76, 0.06);
+  border: 1px solid rgba(201, 168, 76, 0.3);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+}
+.estimate-title {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+.estimate-body { font-size: 0.9rem; color: var(--text-light); line-height: 1.6; }
+.estimate-body.estimate-warn { color: #ff8a8a; }
+
+@media (max-width: 900px) {
+  .extras-grid, .policy-grid { grid-template-columns: 1fr; }
+}

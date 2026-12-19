@@ -90,7 +90,7 @@
 })();
 
 
-/* ─── BOOKING FORM (Formspree + validation) ─────────────── */
+/* ─── BOOKING FORM (Formspree + validation + estimate) ──── */
 (function () {
   const form        = document.getElementById('bookingForm');
   const successEl   = document.getElementById('formSuccess');
@@ -98,19 +98,114 @@
 
   if (!form) return;
 
-  // Set date min to today
-  const dateInput = document.getElementById('date');
-  if (dateInput) {
-    const today = new Date().toISOString().split('T')[0];
-    dateInput.setAttribute('min', today);
+  const PRICES = {
+    sameDay: 150,   // 12–24 hours notice
+    rush:    200,   // under 12 hours notice
+    travel:  30,
+    lashes:  5
+  };
+
+  const serviceEl   = document.getElementById('service');
+  const lashesEl    = document.getElementById('lashes');
+  const locTypeEl   = document.getElementById('locationType');
+  const addressGrp  = document.getElementById('addressGroup');
+  const addressEl   = document.getElementById('address');
+  const dateEl      = document.getElementById('date');
+  const timeEl      = document.getElementById('time');
+  const estBody     = document.getElementById('estimateBody');
+  const tierField   = document.getElementById('bookingTier');
+  const estField    = document.getElementById('estimateField');
+
+  // Set date min to today (local time, not UTC)
+  if (dateEl) {
+    const d = new Date();
+    const today = d.getFullYear() + '-' +
+      String(d.getMonth() + 1).padStart(2, '0') + '-' +
+      String(d.getDate()).padStart(2, '0');
+    dateEl.setAttribute('min', today);
   }
 
-  // Simple required-field validation
+  function isHomeService() {
+    return locTypeEl.value.indexOf('Home service') === 0;
+  }
+
+  // Show the address field only for home service
+  function syncAddress() {
+    const home = isHomeService();
+    addressGrp.hidden = !home;
+    if (home) {
+      addressEl.setAttribute('required', '');
+    } else {
+      addressEl.removeAttribute('required');
+      addressEl.classList.remove('error');
+    }
+  }
+
+  // Hours between now and the requested appointment (null if incomplete)
+  function hoursUntil() {
+    if (!dateEl.value || !timeEl.value) return null;
+    const when = new Date(dateEl.value + 'T' + timeEl.value);
+    if (isNaN(when.getTime())) return null;
+    return (when.getTime() - Date.now()) / 3600000;
+  }
+
+  function money(n) { return '$' + n; }
+
+  function updateEstimate() {
+    const opt = serviceEl.options[serviceEl.selectedIndex];
+    const base = opt && opt.dataset.price ? Number(opt.dataset.price) : null;
+    const hours = hoursUntil();
+    let tier = '';
+    let text = '';
+
+    if (hours !== null) {
+      if (hours < 0)        tier = 'invalid';
+      else if (hours < 12)  tier = 'Rush (under 12 hours notice)';
+      else if (hours < 24)  tier = 'Same-Day (12-24 hours notice)';
+      else                  tier = 'Standard (24+ hours notice)';
+    }
+
+    if (tier === 'invalid') {
+      text = 'That date and time has already passed. Please choose a later time.';
+    } else if (tier.indexOf('Rush') === 0) {
+      text = 'Rush appointment (under 12 hours notice): ' + money(PRICES.rush) +
+        ' rate applies. I will confirm your total when I reply.';
+    } else if (tier.indexOf('Same-Day') === 0) {
+      text = 'Same-day booking (12–24 hours notice): ' + money(PRICES.sameDay) +
+        ' rate applies. I will confirm your total when I reply.';
+    } else if (base !== null && locTypeEl.value) {
+      let total = base;
+      const parts = [serviceEl.value + ' ' + money(base)];
+      if (lashesEl.checked) { total += PRICES.lashes; parts.push('Luxe Lashes ' + money(PRICES.lashes)); }
+      if (isHomeService())  { total += PRICES.travel; parts.push('Home service travel ' + money(PRICES.travel)); }
+      text = 'Estimated total: ' + money(total) + ' (' + parts.join(' + ') + '). ' +
+        (tier ? 'Standard booking. ' : '') + 'A $30 nonrefundable deposit secures your appointment.';
+    } else {
+      text = 'Choose a service, location, date and time to see your estimate.';
+    }
+
+    estBody.textContent = text;
+    estBody.classList.toggle('estimate-warn', tier === 'invalid');
+    tierField.value = tier === 'invalid' ? '' : tier;
+    estField.value = text;
+    return tier;
+  }
+
+  [serviceEl, lashesEl, dateEl, timeEl].forEach(function (el) {
+    el.addEventListener('input', updateEstimate);
+    el.addEventListener('change', updateEstimate);
+  });
+  locTypeEl.addEventListener('change', function () { syncAddress(); updateEstimate(); });
+  syncAddress();
+  updateEstimate();
+
+  // Required-field validation
   function validateForm() {
     let valid = true;
     form.querySelectorAll('[required]').forEach(function (field) {
       field.classList.remove('error');
-      if (!field.value.trim()) {
+      const empty = field.type === 'checkbox' ? !field.checked : !field.value.trim();
+      if (empty) {
         field.classList.add('error');
         valid = false;
       }
@@ -126,12 +221,22 @@
       }
     }
 
+    // Appointment must be in the future
+    if (updateEstimate() === 'invalid') {
+      dateEl.classList.add('error');
+      timeEl.classList.add('error');
+      valid = false;
+    }
+
     return valid;
   }
 
   // Remove error class on input
   form.querySelectorAll('input, select, textarea').forEach(function (field) {
     field.addEventListener('input', function () {
+      field.classList.remove('error');
+    });
+    field.addEventListener('change', function () {
       field.classList.remove('error');
     });
   });
@@ -189,27 +294,15 @@
 
 /* ─── "Book This" service cards — pre-fill select ──────── */
 (function () {
-  const serviceMap = {
-    'Bridal Glam':             'Bridal Glam',
-    'Editorial / Photoshoot':  'Editorial / Photoshoot',
-    'Special Occasion Glam':   'Special Occasion Glam',
-    'Natural Glam':            'Natural Glam',
-    'Makeup Lesson':           'Makeup Lesson',
-    'Group / Bridal Party':    'Group / Bridal Party',
-  };
-
   document.querySelectorAll('.btn-card').forEach(function (btn) {
-    btn.addEventListener('click', function (e) {
+    btn.addEventListener('click', function () {
       const card  = btn.closest('.service-card');
       if (!card) return;
       const title = card.querySelector('.card-title');
-      if (!title) return;
-      const name  = title.textContent.trim();
-      const val   = serviceMap[name];
       const sel   = document.getElementById('service');
-      if (sel && val) {
-        sel.value = val;
-      }
+      if (!title || !sel) return;
+      sel.value = title.textContent.trim();
+      sel.dispatchEvent(new Event('change'));
     });
   });
 })();
