@@ -173,12 +173,17 @@
     } else if (tier.indexOf('Same-Day') === 0) {
       text = 'Same-day booking (12–24 hours notice): ' + money(PRICES.sameDay) +
         ' rate applies. I will confirm your total when I reply.';
+    } else if (serviceEl.value && base === null && locTypeEl.value) {
+      text = serviceEl.value + ' is priced by quote. I will send your total when I reply. ' +
+        'A $30 nonrefundable deposit secures your appointment.';
     } else if (base !== null && locTypeEl.value) {
+      const starting = opt.dataset.starting === 'true';
       let total = base;
-      const parts = [serviceEl.value + ' ' + money(base)];
+      const parts = [serviceEl.value + ' ' + (starting ? 'from ' : '') + money(base)];
       if (lashesEl.checked) { total += PRICES.lashes; parts.push('Luxe Lashes ' + money(PRICES.lashes)); }
       if (isHomeService())  { total += PRICES.travel; parts.push('Home service travel ' + money(PRICES.travel)); }
-      text = 'Estimated total: ' + money(total) + ' (' + parts.join(' + ') + '). ' +
+      text = (starting ? 'Estimated total: from ' : 'Estimated total: ') + money(total) + ' (' + parts.join(' + ') + '). ' +
+        (starting ? 'I will confirm your final price when I reply. ' : '') +
         (tier ? 'Standard booking. ' : '') + 'A $30 nonrefundable deposit secures your appointment.';
     } else {
       text = 'Choose a service, location, date and time to see your estimate.';
