@@ -962,3 +962,39 @@ input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(0.5); cur
 @media (max-width: 900px) {
   .extras-grid, .policy-grid { grid-template-columns: 1fr; }
 }
+
+/* ─── ACCEPTED PAYMENTS ──────────────────────────────────── */
+.payments-card {
+  max-width: 960px;
+  margin: -16px auto 40px;
+  background: var(--card-dark);
+  border-top: 2px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 24px 28px;
+  text-align: center;
+}
+.payments-card h4 {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--white);
+  margin-bottom: 12px;
+}
+.payments-card ul {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px 48px;
+  list-style: none;
+}
+.payments-card li { font-size: 0.9rem; color: var(--text-light); }
+.pay-name {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-right: 8px;
+}
+.payments-card a { color: var(--white); border-bottom: 1px solid rgba(201,168,76,0.5); }
+.payments-card a:hover { color: var(--gold); }
