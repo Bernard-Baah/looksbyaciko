@@ -246,6 +246,41 @@
     });
   });
 
+  // If the form service fails, let the client email the request instead
+  const CONTACT_EMAIL = 'looksbyaciko@gmail.com';
+  const errorEl = document.getElementById('formError');
+
+  function showFallback() {
+    const v = function (id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+    const lines = [
+      'Name: ' + v('fullName'),
+      'Email: ' + v('email'),
+      'Phone: ' + v('phone'),
+      'Service: ' + v('service') + (lashesEl.checked ? ' + Luxe Lashes' : ''),
+      'Location: ' + v('locationType') + (v('address') ? ' (' + v('address') + ')' : ''),
+      'Date: ' + v('date'),
+      'Time: ' + v('time'),
+      'Booking tier: ' + tierField.value,
+      'Estimate: ' + estField.value,
+      'Notes: ' + v('notes'),
+      'I understand the $30 nonrefundable deposit and the late policy.'
+    ];
+    const href = 'mailto:' + CONTACT_EMAIL +
+      '?subject=' + encodeURIComponent('Booking request: ' + v('service') + ' on ' + v('date')) +
+      '&body=' + encodeURIComponent(lines.join('\n'));
+
+    errorEl.textContent = '';
+    errorEl.appendChild(document.createTextNode(
+      'Sorry, your request could not be sent right now. Nothing was lost: '));
+    const a = document.createElement('a');
+    a.href = href;
+    a.textContent = 'tap here to email it to me instead';
+    errorEl.appendChild(a);
+    errorEl.appendChild(document.createTextNode(' (your details are filled in), or message me on Instagram.'));
+    errorEl.hidden = false;
+    errorEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
   form.addEventListener('submit', async function (e) {
     e.preventDefault();
 
@@ -258,6 +293,8 @@
       }
       return;
     }
+
+    errorEl.hidden = true;
 
     // Disable button and show loading state
     submitBtn.disabled = true;
@@ -280,16 +317,12 @@
           successEl.classList.add('show');
         }, 400);
       } else {
-        const json = await response.json().catch(function () { return {}; });
-        const msg  = (json.errors && json.errors[0] && json.errors[0].message)
-          ? json.errors[0].message
-          : 'Something went wrong. Please try again.';
-        alert('⚠️ ' + msg);
+        showFallback();
         submitBtn.disabled    = false;
         submitBtn.textContent = 'Send Booking Request';
       }
     } catch (err) {
-      alert('⚠️ Network error. Please check your connection and try again.');
+      showFallback();
       submitBtn.disabled    = false;
       submitBtn.textContent = 'Send Booking Request';
     }

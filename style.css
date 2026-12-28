@@ -998,3 +998,14 @@ input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(0.5); cur
 }
 .payments-card a { color: var(--white); border-bottom: 1px solid rgba(201,168,76,0.5); }
 .payments-card a:hover { color: var(--gold); }
+
+.form-error {
+  background: rgba(224, 82, 82, 0.08);
+  border: 1px solid rgba(224, 82, 82, 0.5);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--text-light);
+}
+.form-error a { color: var(--gold); border-bottom: 1px solid var(--gold); }
