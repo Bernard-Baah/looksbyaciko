@@ -1009,3 +1009,16 @@ input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(0.5); cur
   color: var(--text-light);
 }
 .form-error a { color: var(--gold); border-bottom: 1px solid var(--gold); }
+
+/* ─── GALLERY PHOTOS ─────────────────────────────────────── */
+a.gallery-placeholder { display: block; }
+.gallery-placeholder img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+.gallery-item:hover .gallery-placeholder img { transform: scale(1.05); }
+.gallery-sample { font-size: 0.78rem; letter-spacing: 0.04em; margin-bottom: 6px; }
